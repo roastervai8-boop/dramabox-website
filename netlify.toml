@@ -1,0 +1,18 @@
+# Netlify deployment — DramaBox web clone (zero ads)
+# Static SPA is published from public/; every /api/* call is rewritten to one Functions v2 handler
+# that proxies the upstream API (dramaboxbox.com sends no CORS headers, so the browser never calls it).
+# No build command: all files are already plain static assets + ESM.
+
+[build]
+  publish = "public"
+  functions = "netlify/functions"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# All API routes (GET/POST, body + headers + query preserved) -> single proxy function.
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/api/:splat"
+  status = 200
+  force = true
